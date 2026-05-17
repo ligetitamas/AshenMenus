@@ -1,0 +1,4 @@
+name: AshenMenus
+version: '1.0'
+main: me.ltommi.ashenMenus.Main
+api-version: '1.21'
