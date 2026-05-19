@@ -1,50 +1,41 @@
 package me.ltommi.menus.magic;
 
+import dev.lone.itemsadder.api.CustomStack;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import me.ltommi.ashenMenus.utils.TransmuteRecipe;
 import me.ltommi.menus.MenuUtils;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
 
 public class GemTransmuteMenu {
+    private static final int[] INPUT_SLOTS = {1,2,3,10,11,12,19,20,21};
+    private static final int RESULT_SLOT = 25;
     private final Player player;
-    private final int[] inputSlots = {1,2,3,10,11,12,19,20,21};
-    private final int resultSlot = 25;
-    private final TransmuteRecipe recipe;
+    private final ArrayList<TransmuteRecipe> recipes;
     public GemTransmuteMenu(Player player) {
         this.player = player;
-        Map<Integer, ItemStack> pattern = new HashMap<>();
-        pattern.put(1, new ItemStack(Material.STONE));
-        pattern.put(2, new ItemStack(Material.STONE));
-        pattern.put(3, new ItemStack(Material.STONE));
-        pattern.put(10, new ItemStack(Material.STONE));
-        pattern.put(11, new ItemStack(Material.STONE));
-        pattern.put(12, new ItemStack(Material.STONE));
-        pattern.put(19, new ItemStack(Material.STONE));
-        pattern.put(20, new ItemStack(Material.STONE));
-        pattern.put(21, new ItemStack(Material.STONE));
-
-        this.recipe = new TransmuteRecipe(pattern, new ItemStack(Material.DIAMOND));
+        this.recipes = generateRecipes();
     }
 
-    public Gui CreateMenu() {
+    public Gui createMenu() {
         Gui gui = Gui.gui()
                 .title(Component.text(":offset_-8::magic_gem_transmute_gui:"))
                 .rows(5)
                 .create();
 
-        LockSlots(gui);
+        lockSlots(gui);
 
         //GENERATE BUTTONS
 
@@ -56,7 +47,7 @@ public class GemTransmuteMenu {
             if(MenuUtils.isPureLeftClick(event)){
                 event.setCancelled(true);
 
-                Transmute(event.getClickedInventory());
+                transmute(event.getClickedInventory());
             }
         });
 
@@ -65,12 +56,12 @@ public class GemTransmuteMenu {
         return gui;
     }
 
-    public void OpenMenu(){
-        Gui gui = CreateMenu();
+    public void openMenu(){
+        Gui gui = createMenu();
         gui.open(player);
     }
 
-    private void LockSlots(Gui gui) {
+    private void lockSlots(Gui gui) {
 
         //shift click
         gui.setDefaultClickAction(event -> {
@@ -83,7 +74,7 @@ public class GemTransmuteMenu {
         for(int i= 0; i< gui.getRows()*9; i++){
             int finalI = i;
             gui.addSlotAction(i, event -> {
-                if(contains(inputSlots, finalI) || resultSlot == finalI){
+                if(contains(INPUT_SLOTS, finalI) || RESULT_SLOT == finalI){
                     event.setCancelled(false);
                 }
                 else{
@@ -98,7 +89,7 @@ public class GemTransmuteMenu {
 
             for (int slot : event.getRawSlots()) {
 
-                if (!contains(inputSlots,slot)) {
+                if (!contains(INPUT_SLOTS,slot)) {
                     event.setCancelled(true);
                     return;
                 }
@@ -106,31 +97,34 @@ public class GemTransmuteMenu {
         });
     }
 
-    private void Transmute(Inventory clickedInv){
+    private void transmute(Inventory clickedInv){
 
-        if(recipe.isMatch(clickedInv)){
-            ItemStack resultItem = recipe.getResult();
-            if(canInsertResult(clickedInv,resultItem)){
-                recipe.consumeIngredients(clickedInv);
+        for(TransmuteRecipe recipe : recipes){
+            if(recipe.isMatch(clickedInv)){
+                ItemStack resultItem = recipe.getResult();
+                if(canInsertResult(clickedInv,resultItem)){
+                    recipe.consumeIngredients(clickedInv);
 
-                if(resultItem.isSimilar(clickedInv.getItem(resultSlot))){
-                    clickedInv.getItem(resultSlot).setAmount( clickedInv.getItem(resultSlot).getAmount()+1);
-                }
-                else{
-                    clickedInv.setItem(resultSlot, resultItem);
+                    if(resultItem.isSimilar(clickedInv.getItem(RESULT_SLOT))){
+                        clickedInv.getItem(RESULT_SLOT).setAmount( clickedInv.getItem(RESULT_SLOT).getAmount()+1);
+                    }
+                    else{
+                        clickedInv.setItem(RESULT_SLOT, resultItem);
+                    }
+                    return;
                 }
             }
         }
     }
     private boolean canInsertResult(Inventory clickedInv, ItemStack resultItem){
 
-        ItemStack resultSlotItem = clickedInv.getItem(resultSlot);
+        ItemStack RESULT_SLOTItem = clickedInv.getItem(RESULT_SLOT);
 
-        if (MenuUtils.isEmpty(resultSlotItem)) return true;
+        if (MenuUtils.isEmpty(RESULT_SLOTItem)) return true;
 
-        if (!resultSlotItem.isSimilar(resultItem)) return false;
+        if (!RESULT_SLOTItem.isSimilar(resultItem)) return false;
 
-        return resultSlotItem.getAmount() < resultSlotItem.getMaxStackSize();
+        return RESULT_SLOTItem.getAmount() < RESULT_SLOTItem.getMaxStackSize();
     }
 
     private boolean contains(int[] array, int value) {
@@ -140,6 +134,88 @@ public class GemTransmuteMenu {
             }
         }
         return false;
+    }
+    private ItemStack getCustomItem(String itemId){
+        CustomStack stack = CustomStack.getInstance(itemId);
+
+        if(stack != null)
+        {
+            return stack.getItemStack();
+        }
+        else
+        {
+            throw new Error("Couldn't load custom item");
+        }
+    }
+    private ArrayList<TransmuteRecipe> generateRecipes(){
+        ArrayList<TransmuteRecipe> recipes = new ArrayList<>();
+
+        ItemStack uncommonStone = getCustomItem("ashen_magic:uncommon_stone");
+        ItemStack rareStone = getCustomItem("ashen_magic:rare_stone");
+        ItemStack epicStone = getCustomItem("ashen_magic:epic_stone");
+        ItemStack legendaryStone = getCustomItem("ashen_magic:legendary_stone");
+        ItemStack mythicStone = getCustomItem("ashen_magic:mythic_stone");
+
+        //rare stone pattern
+        Map<Integer, ItemStack> pattern = new HashMap<>();
+        pattern.put(1, uncommonStone);
+        pattern.put(2, uncommonStone);
+        pattern.put(3, uncommonStone);
+        pattern.put(10, uncommonStone);
+        pattern.put(11, uncommonStone);
+        pattern.put(12, uncommonStone);
+        pattern.put(19, uncommonStone);
+        pattern.put(20, uncommonStone);
+        pattern.put(21, uncommonStone);
+
+        recipes.add(new TransmuteRecipe(pattern, rareStone));
+
+
+        //epic stone pattern
+        pattern = new HashMap<>();
+        pattern.put(1, rareStone);
+        pattern.put(2, rareStone);
+        pattern.put(3, rareStone);
+        pattern.put(10, rareStone);
+        pattern.put(11, rareStone);
+        pattern.put(12, rareStone);
+        pattern.put(19, rareStone);
+        pattern.put(20, rareStone);
+        pattern.put(21, rareStone);
+
+        recipes.add(new TransmuteRecipe(pattern, epicStone));
+
+
+        //legendary stone pattern
+        pattern = new HashMap<>();
+        pattern.put(1, epicStone);
+        pattern.put(2, epicStone);
+        pattern.put(3, epicStone);
+        pattern.put(10, epicStone);
+        pattern.put(11, epicStone);
+        pattern.put(12, epicStone);
+        pattern.put(19, epicStone);
+        pattern.put(20, epicStone);
+        pattern.put(21, epicStone);
+
+        recipes.add(new TransmuteRecipe(pattern, legendaryStone));
+
+
+        //mythic stone pattern
+        pattern = new HashMap<>();
+        pattern.put(1, legendaryStone);
+        pattern.put(2, legendaryStone);
+        pattern.put(3, legendaryStone);
+        pattern.put(10, legendaryStone);
+        pattern.put(11, legendaryStone);
+        pattern.put(12, legendaryStone);
+        pattern.put(19, legendaryStone);
+        pattern.put(20, legendaryStone);
+        pattern.put(21, legendaryStone);
+
+        recipes.add(new TransmuteRecipe(pattern, mythicStone));
+
+        return recipes;
     }
 
 }
