@@ -33,7 +33,7 @@ public class OpenMenuCommand implements CommandExecutor {
                 return true;
             }
             if(args[0].equals("transmute")) {
-                new GemTransmuteMenu(player).OpenMenu();
+                new GemTransmuteMenu(player).openMenu();
                 return true;
             }
         }
