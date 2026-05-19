@@ -4,6 +4,7 @@ import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import me.ltommi.menus.SocialMenu;
+import me.ltommi.menus.magic.GemTransmuteMenu;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -29,6 +30,11 @@ public class OpenMenuCommand implements CommandExecutor {
         if(args.length == 1){
             if(args[0].equals("social")) {
                 new SocialMenu(player).OpenMenu();
+                return true;
+            }
+            if(args[0].equals("transmute")) {
+                new GemTransmuteMenu(player).OpenMenu();
+                return true;
             }
         }
 

@@ -30,13 +30,16 @@ public class SocialMenu {
                 .rows(3)
                 .create();
 
+        gui.setDefaultClickAction(event -> {
+            event.setCancelled(true);
+        });
+
         //GENERATE BUTTONS
 
 
         //discord button
         ItemStack discordItem = MenuUtils.CreateMenuItem("&#7289daDiscord",10024);
         GuiItem discordButton = ItemBuilder.from(discordItem).asGuiItem(event -> {
-            event.setCancelled(true);
 
             if(event.isLeftClick()){
                 Component discordLink = Component.text()
@@ -59,7 +62,6 @@ public class SocialMenu {
         //tiktok button
         ItemStack tiktokItem = MenuUtils.CreateMenuItem("&#fe2858Tik&#2af0eaTok",10025);
         GuiItem tiktokButton = ItemBuilder.from(tiktokItem).asGuiItem(event -> {
-            event.setCancelled(true);
 
             if(event.isLeftClick()){
                 Component tiktokLink = Component.text()
@@ -82,7 +84,6 @@ public class SocialMenu {
         //instagram button
         ItemStack instagramItem = MenuUtils.CreateMenuItem("&#fe2858Tik&#2af0eaTok",10026);
         GuiItem instagramButton = ItemBuilder.from(instagramItem).asGuiItem(event -> {
-            event.setCancelled(true);
 
             if(event.isLeftClick()){
                 Component instagramLink = Component.text()
@@ -105,7 +106,6 @@ public class SocialMenu {
         //youtube button
         ItemStack youtubeItem = MenuUtils.CreateMenuItem("&#cc181eYou&#f1f1f1Tube",10027);
         GuiItem youtubeButton = ItemBuilder.from(youtubeItem).asGuiItem(event -> {
-            event.setCancelled(true);
 
             if(event.isLeftClick()){
                 Component youtubeLink = Component.text()
