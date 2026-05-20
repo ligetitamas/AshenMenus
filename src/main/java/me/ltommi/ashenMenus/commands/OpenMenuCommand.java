@@ -1,21 +1,12 @@
 package me.ltommi.ashenMenus.commands;
 
-import dev.triumphteam.gui.builder.item.ItemBuilder;
-import dev.triumphteam.gui.guis.Gui;
-import dev.triumphteam.gui.guis.GuiItem;
-import me.ltommi.menus.SocialMenu;
-import me.ltommi.menus.magic.GemTransmuteMenu;
-import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.TextColor;
-import org.bukkit.Material;
+import me.ltommi.ashenMenus.menus.SocialMenu;
+import me.ltommi.ashenMenus.menus.magic.BookUpgradeMenu;
+import me.ltommi.ashenMenus.menus.magic.GemTransmuteMenu;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import java.awt.*;
 
 public class OpenMenuCommand implements CommandExecutor {
 
@@ -34,6 +25,10 @@ public class OpenMenuCommand implements CommandExecutor {
             }
             if(args[0].equals("transmute")) {
                 new GemTransmuteMenu(player).openMenu();
+                return true;
+            }
+            if(args[0].equals("upgrade")) {
+                new BookUpgradeMenu(player).openMenu();
                 return true;
             }
         }
