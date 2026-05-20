@@ -1,5 +1,6 @@
 package me.ltommi.ashenMenus.utils;
 
+import me.ltommi.ashenMenus.menus.MenuUtils;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
@@ -15,27 +16,12 @@ public class TransmuteRecipe {
         this.result = result;
     }
 
-    public boolean isMatch(Inventory inv) {
-
-        for (Map.Entry<Integer, ItemStack> entry : inputs.entrySet()) {
-
-            int slot = entry.getKey();
-            ItemStack required = entry.getValue();
-            ItemStack actual = inv.getItem(slot);
-
-            if (!required.isSimilar(actual)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
     public void consumeIngredients(Inventory inv){
         for (Map.Entry<Integer, ItemStack> entry : inputs.entrySet()) {
 
             int slot = entry.getKey();
             ItemStack slotItem = inv.getItem(slot);
-            slotItem.setAmount(slotItem.getAmount()-1);
+            if(!MenuUtils.isEmpty(slotItem)) slotItem.setAmount(slotItem.getAmount()-1);
         }
     }
 
