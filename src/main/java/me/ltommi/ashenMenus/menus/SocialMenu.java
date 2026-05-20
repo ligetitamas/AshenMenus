@@ -1,4 +1,4 @@
-package me.ltommi.menus;
+package me.ltommi.ashenMenus.menus;
 
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
@@ -9,14 +9,8 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.md_5.bungee.api.ChatColor;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import me.ltommi.menus.MenuUtils;
 
 public class SocialMenu {
     private final Player player;
@@ -38,7 +32,7 @@ public class SocialMenu {
 
 
         //discord button
-        ItemStack discordItem = MenuUtils.CreateMenuItem("&#7289daDiscord",10024);
+        ItemStack discordItem = MenuUtils.createMenuItem("&#7289daDiscord",10024);
         GuiItem discordButton = ItemBuilder.from(discordItem).asGuiItem(event -> {
 
             if(event.isLeftClick()){
@@ -60,7 +54,7 @@ public class SocialMenu {
 
 
         //tiktok button
-        ItemStack tiktokItem = MenuUtils.CreateMenuItem("&#fe2858Tik&#2af0eaTok",10025);
+        ItemStack tiktokItem = MenuUtils.createMenuItem("&#fe2858Tik&#2af0eaTok",10025);
         GuiItem tiktokButton = ItemBuilder.from(tiktokItem).asGuiItem(event -> {
 
             if(event.isLeftClick()){
@@ -82,7 +76,7 @@ public class SocialMenu {
 
 
         //instagram button
-        ItemStack instagramItem = MenuUtils.CreateMenuItem("&#fe2858Tik&#2af0eaTok",10026);
+        ItemStack instagramItem = MenuUtils.createMenuItem("&#fe2858Tik&#2af0eaTok",10026);
         GuiItem instagramButton = ItemBuilder.from(instagramItem).asGuiItem(event -> {
 
             if(event.isLeftClick()){
@@ -104,7 +98,7 @@ public class SocialMenu {
 
 
         //youtube button
-        ItemStack youtubeItem = MenuUtils.CreateMenuItem("&#cc181eYou&#f1f1f1Tube",10027);
+        ItemStack youtubeItem = MenuUtils.createMenuItem("&#cc181eYou&#f1f1f1Tube",10027);
         GuiItem youtubeButton = ItemBuilder.from(youtubeItem).asGuiItem(event -> {
 
             if(event.isLeftClick()){
