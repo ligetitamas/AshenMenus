@@ -64,10 +64,15 @@ public class MenuUtils {
         return false;
     }
 
-    public static void lockSlots(Gui gui, int[] slots) {
+    public static void lockSlots(Gui gui, int[] slots, boolean isInProgress) {
 
         //shift click
         gui.setDefaultClickAction(event -> {
+            if(isInProgress){
+                event.setCancelled(true);
+                return;
+            }
+
             if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
                 event.setCancelled(true);
             }

@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class BookUpgradeMenu {
@@ -26,6 +27,8 @@ public class BookUpgradeMenu {
     private static final int BOOK_SLOT = 20;
     private static final int SCROLL_SLOT = 24;
     private static final int RESULT_SLOT = 26;
+
+    private boolean isInProgress = false;
 
     private final Map<String, UpgradeRecipe> recipes;
 
@@ -43,11 +46,15 @@ public class BookUpgradeMenu {
                 .rows(6)
                 .create();
 
-        MenuUtils.lockSlots(gui, ALL_SLOTS);
+        MenuUtils.lockSlots(gui, ALL_SLOTS, isInProgress);
 
         //upgrade button
         ItemStack upgradeItem = MenuUtils.createMenuItem("&#7289daDiscord",10024);
         GuiItem upgradeButton = ItemBuilder.from(upgradeItem).asGuiItem(event -> {
+            if(isInProgress){
+                event.setCancelled(true);
+                return;
+            }
             if(MenuUtils.isPureLeftClick(event)){
                 event.setCancelled(true);
 
@@ -70,6 +77,7 @@ public class BookUpgradeMenu {
     }
 
     private void upgrade(Inventory clickedInv){
+        isInProgress = true;
         UpgradeRecipe recipe = recipes.get(generateKey(getMenuPattern(clickedInv)));
 
 
@@ -83,6 +91,7 @@ public class BookUpgradeMenu {
             clickedInv.setItem(RESULT_SLOT,resultItem);
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP,1,1);
         }
+        isInProgress = false;
     }
 
     private boolean isEnoughScrolls(Inventory clickedInv){
@@ -132,7 +141,7 @@ public class BookUpgradeMenu {
     }
 
     private Map<Integer, ItemStack> getMenuPattern(Inventory inv){
-        Map<Integer, ItemStack> pattern = new HashMap<>();
+        Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
 
         for(int slot : GEM_SLOTS){
             pattern.put(slot, inv.getItem(slot));
@@ -150,7 +159,7 @@ public class BookUpgradeMenu {
         //SLOTS: 2,9,13,27,31,38 BOOK: 20
 
         //eff 2 recipe
-        Map<Integer, ItemStack> pattern = new HashMap<>();
+        Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
         pattern.put(2, uncommonStone);
         pattern.put(9, new ItemStack(Material.AIR));
         pattern.put(13, new ItemStack(Material.AIR));

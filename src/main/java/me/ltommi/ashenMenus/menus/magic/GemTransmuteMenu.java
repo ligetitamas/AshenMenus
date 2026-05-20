@@ -14,12 +14,16 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class GemTransmuteMenu {
     private static final int[] ALL_SLOTS = {1,2,3,10,11,12,19,20,21,25};
     private static final int[] INPUT_SLOTS = {1,2,3,10,11,12,19,20,21};
     private static final int RESULT_SLOT = 25;
+
+    private boolean isInProgress = false;
+
     private final Player player;
     private final Map<String, TransmuteRecipe> recipes;
     public GemTransmuteMenu(Player player) {
@@ -33,12 +37,18 @@ public class GemTransmuteMenu {
                 .rows(5)
                 .create();
 
-        MenuUtils.lockSlots(gui, ALL_SLOTS);
+        MenuUtils.lockSlots(gui, ALL_SLOTS, isInProgress);
 
         //transmute button
         ItemStack transmuteItem = MenuUtils.createMenuItem("&#7289daDiscord",10024);
         GuiItem transmuteButton = ItemBuilder.from(transmuteItem).asGuiItem(event -> {
+            if (isInProgress){
+                event.setCancelled(true);
+                return;
+            }
+
             if(MenuUtils.isPureLeftClick(event)){
+
                 event.setCancelled(true);
 
                 transmute(event.getClickedInventory());
@@ -60,6 +70,8 @@ public class GemTransmuteMenu {
     }
 
     private void transmute(Inventory clickedInv){
+
+        isInProgress = true;
 
         TransmuteRecipe recipe = recipes.get(generateKey(getMenuPattern(clickedInv)));
 
@@ -85,6 +97,8 @@ public class GemTransmuteMenu {
             }
 
         }
+
+        isInProgress = false;
     }
 
     private boolean canInsertResult(Inventory clickedInv, ItemStack resultItem){
@@ -121,7 +135,7 @@ public class GemTransmuteMenu {
     }
 
     private Map<Integer, ItemStack> getMenuPattern(Inventory inv){
-        Map<Integer, ItemStack> pattern = new HashMap<>();
+        Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
 
         for(int slot : INPUT_SLOTS){
             pattern.put(slot, inv.getItem(slot));
@@ -141,7 +155,7 @@ public class GemTransmuteMenu {
         ItemStack scroll = MenuUtils.getCustomItem("ashen_magic:scroll");
 
         //rare stone pattern
-        Map<Integer, ItemStack> pattern = new HashMap<>();
+        Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
         pattern.put(1, uncommonStone);
         pattern.put(2, uncommonStone);
         pattern.put(3, uncommonStone);
@@ -155,7 +169,7 @@ public class GemTransmuteMenu {
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, rareStone));
 
         //epic stone pattern
-        pattern = new HashMap<>();
+        pattern = new LinkedHashMap<>();
         pattern.put(1, rareStone);
         pattern.put(2, rareStone);
         pattern.put(3, rareStone);
@@ -169,7 +183,7 @@ public class GemTransmuteMenu {
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, epicStone));
 
         //legendary stone pattern
-        pattern = new HashMap<>();
+        pattern = new LinkedHashMap<>();
         pattern.put(1, epicStone);
         pattern.put(2, epicStone);
         pattern.put(3, epicStone);
@@ -183,7 +197,7 @@ public class GemTransmuteMenu {
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, legendaryStone));
 
         //mythic stone pattern
-        pattern = new HashMap<>();
+        pattern = new LinkedHashMap<>();
         pattern.put(1, legendaryStone);
         pattern.put(2, legendaryStone);
         pattern.put(3, legendaryStone);
@@ -197,7 +211,7 @@ public class GemTransmuteMenu {
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, mythicStone));
 
         //scroll pattern
-        pattern = new HashMap<>();
+        pattern = new LinkedHashMap<>();
         pattern.put(1, new ItemStack(Material.PAPER));
         pattern.put(2, new ItemStack(Material.DIAMOND));
         pattern.put(3, new ItemStack(Material.PAPER));
