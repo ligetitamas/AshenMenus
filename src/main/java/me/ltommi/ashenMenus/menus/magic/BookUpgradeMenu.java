@@ -5,6 +5,7 @@ import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import me.ltommi.ashenMenus.menus.MenuUtils;
+import me.ltommi.ashenMenus.utils.DatabaseManager;
 import me.ltommi.ashenMenus.utils.UpgradeRecipe;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -19,6 +20,7 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class BookUpgradeMenu {
 
@@ -28,14 +30,16 @@ public class BookUpgradeMenu {
     private static final int SCROLL_SLOT = 24;
     private static final int RESULT_SLOT = 26;
 
-    private boolean isInProgress = false;
+    private AtomicBoolean isInProgress = new AtomicBoolean(false);
 
     private final Map<String, UpgradeRecipe> recipes;
 
     private final Player player;
+    private DatabaseManager dbManager;
 
-    public BookUpgradeMenu(Player player){
+    public BookUpgradeMenu(Player player, DatabaseManager dbManager){
         this.player = player;
+        this.dbManager = dbManager;
         this.recipes = generateRecipes();
     }
 
@@ -51,7 +55,7 @@ public class BookUpgradeMenu {
         //upgrade button
         ItemStack upgradeItem = MenuUtils.createMenuItem("&#7289daDiscord",10024);
         GuiItem upgradeButton = ItemBuilder.from(upgradeItem).asGuiItem(event -> {
-            if(isInProgress){
+            if(isInProgress.get()){
                 event.setCancelled(true);
                 return;
             }
@@ -77,26 +81,31 @@ public class BookUpgradeMenu {
     }
 
     private void upgrade(Inventory clickedInv){
-        isInProgress = true;
-        UpgradeRecipe recipe = recipes.get(generateKey(getMenuPattern(clickedInv)));
+        isInProgress.set(true);
 
+        String key = generateKey(getMenuPattern(clickedInv));
+        UpgradeRecipe recipe = recipes.get(key);
 
         if(recipe == null || !isEnoughScrolls(clickedInv) || !MenuUtils.isEmpty(clickedInv.getItem(RESULT_SLOT))){
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
+            isInProgress.set(true);
         }
         else{
             ItemStack resultItem = recipe.getResult();
-            recipe.consumeIngredients(clickedInv);
             consumeScrolls(clickedInv);
-            clickedInv.setItem(RESULT_SLOT,resultItem);
-            player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP,1,1);
+            recipe.consumeIngredientsGradually(Bukkit.getPluginManager().getPlugin("AshenMenus"),player,clickedInv,5, () ->{
+                clickedInv.setItem(RESULT_SLOT,resultItem);
+                player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP,1,1);
+                MenuUtils.logAction(dbManager, player, MenuUtils.generateResultKey(resultItem));
+                isInProgress.set(false);
+            });
         }
-        isInProgress = false;
     }
 
     private boolean isEnoughScrolls(Inventory clickedInv){
         ItemStack scroll = MenuUtils.getCustomItem("ashen_magic:scroll");
-        if(!clickedInv.getItem(SCROLL_SLOT).isSimilar(scroll) || MenuUtils.isEmpty(scroll) || clickedInv.getItem(SCROLL_SLOT).getAmount() < 6) {
+
+        if(MenuUtils.isEmpty(clickedInv.getItem(SCROLL_SLOT)) || !clickedInv.getItem(SCROLL_SLOT).isSimilar(scroll) || clickedInv.getItem(SCROLL_SLOT).getAmount() < 6) {
             return false;
         }
         return true;
@@ -163,10 +172,11 @@ public class BookUpgradeMenu {
         pattern.put(2, uncommonStone);
         pattern.put(9, new ItemStack(Material.AIR));
         pattern.put(13, new ItemStack(Material.AIR));
-        pattern.put(20, MenuUtils.createEnchantedBook(Enchantment.EFFICIENCY,1));
         pattern.put(27, new ItemStack(Material.AIR));
         pattern.put(31, new ItemStack(Material.AIR));
         pattern.put(38, uncommonStone);
+
+        pattern.put(20, MenuUtils.createEnchantedBook(Enchantment.EFFICIENCY,1));
 
         ItemStack resultBook = MenuUtils.createEnchantedBook(Enchantment.EFFICIENCY,2);
 

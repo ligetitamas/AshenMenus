@@ -4,6 +4,7 @@ import dev.lone.itemsadder.api.CustomStack;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
+import me.ltommi.ashenMenus.utils.DatabaseManager;
 import me.ltommi.ashenMenus.utils.TransmuteRecipe;
 import me.ltommi.ashenMenus.menus.MenuUtils;
 import net.kyori.adventure.text.Component;
@@ -16,18 +17,21 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class GemTransmuteMenu {
     private static final int[] ALL_SLOTS = {1,2,3,10,11,12,19,20,21,25};
     private static final int[] INPUT_SLOTS = {1,2,3,10,11,12,19,20,21};
     private static final int RESULT_SLOT = 25;
 
-    private boolean isInProgress = false;
+    private final AtomicBoolean isInProgress = new AtomicBoolean(false);
 
     private final Player player;
+    private DatabaseManager dbManager;
     private final Map<String, TransmuteRecipe> recipes;
-    public GemTransmuteMenu(Player player) {
+    public GemTransmuteMenu(Player player, DatabaseManager dbManager) {
         this.player = player;
+        this.dbManager = dbManager;
         this.recipes = generateRecipes();
     }
 
@@ -42,7 +46,7 @@ public class GemTransmuteMenu {
         //transmute button
         ItemStack transmuteItem = MenuUtils.createMenuItem("&#7289daDiscord",10024);
         GuiItem transmuteButton = ItemBuilder.from(transmuteItem).asGuiItem(event -> {
-            if (isInProgress){
+            if (isInProgress.get()){
                 event.setCancelled(true);
                 return;
             }
@@ -71,9 +75,10 @@ public class GemTransmuteMenu {
 
     private void transmute(Inventory clickedInv){
 
-        isInProgress = true;
+        isInProgress.set(true);
 
-        TransmuteRecipe recipe = recipes.get(generateKey(getMenuPattern(clickedInv)));
+        String key = generateKey(getMenuPattern(clickedInv));
+        TransmuteRecipe recipe = recipes.get(key);
 
         if(recipe == null){
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
@@ -91,6 +96,8 @@ public class GemTransmuteMenu {
                     clickedInv.setItem(RESULT_SLOT, resultItem);
                 }
                 player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP,1,1);
+
+                MenuUtils.logAction(dbManager, player, MenuUtils.generateResultKey(resultItem));
             }
             else{
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
@@ -98,7 +105,7 @@ public class GemTransmuteMenu {
 
         }
 
-        isInProgress = false;
+        isInProgress.set(true);
     }
 
     private boolean canInsertResult(Inventory clickedInv, ItemStack resultItem){

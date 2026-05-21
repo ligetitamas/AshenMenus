@@ -3,12 +3,21 @@ package me.ltommi.ashenMenus.commands;
 import me.ltommi.ashenMenus.menus.SocialMenu;
 import me.ltommi.ashenMenus.menus.magic.BookUpgradeMenu;
 import me.ltommi.ashenMenus.menus.magic.GemTransmuteMenu;
+import me.ltommi.ashenMenus.utils.DatabaseManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import javax.xml.crypto.Data;
+
 public class OpenMenuCommand implements CommandExecutor {
+
+    private DatabaseManager dbManager;
+
+    public OpenMenuCommand(DatabaseManager dbManager){
+        this.dbManager = dbManager;
+    }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -24,11 +33,11 @@ public class OpenMenuCommand implements CommandExecutor {
                 return true;
             }
             if(args[0].equals("transmute")) {
-                new GemTransmuteMenu(player).openMenu();
+                new GemTransmuteMenu(player, dbManager).openMenu();
                 return true;
             }
             if(args[0].equals("upgrade")) {
-                new BookUpgradeMenu(player).openMenu();
+                new BookUpgradeMenu(player, dbManager).openMenu();
                 return true;
             }
         }

@@ -2,7 +2,9 @@ package me.ltommi.ashenMenus.menus;
 
 import dev.lone.itemsadder.api.CustomStack;
 import dev.triumphteam.gui.guis.Gui;
+import me.ltommi.ashenMenus.utils.DatabaseManager;
 import me.ltommi.ashenMenus.utils.TextFormatter;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -15,6 +17,8 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MenuUtils {
     public static ItemStack createMenuItem(String name, int customModelData){
@@ -64,15 +68,14 @@ public class MenuUtils {
         return false;
     }
 
-    public static void lockSlots(Gui gui, int[] slots, boolean isInProgress) {
+    public static void lockSlots(Gui gui, int[] slots, AtomicBoolean isInProgress) {
 
         //shift click
         gui.setDefaultClickAction(event -> {
-            if(isInProgress){
+            if(isInProgress.get()){
                 event.setCancelled(true);
                 return;
             }
-
             if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
                 event.setCancelled(true);
             }
@@ -83,6 +86,12 @@ public class MenuUtils {
             int finalI = i;
             gui.addSlotAction(i, event -> {
                 if(contains(slots, finalI)){
+
+                    if(isInProgress.get()){
+                        event.setCancelled(true);
+                        return;
+                    }
+
                     event.setCancelled(false);
                 }
                 else{
@@ -97,7 +106,7 @@ public class MenuUtils {
 
             for (int slot : event.getRawSlots()) {
 
-                if (!contains(slots,slot)) {
+                if (!contains(slots,slot) || isInProgress.get()) {
                     event.setCancelled(true);
                     return;
                 }
@@ -120,5 +129,44 @@ public class MenuUtils {
         book.setItemMeta(meta);
 
         return book;
+    }
+    public static void logAction(DatabaseManager dbManager, Player player, String itemName){
+        Bukkit.getScheduler().runTaskAsynchronously(Bukkit.getPluginManager().getPlugin("AshenMenus"), () -> {
+            dbManager.insertCraftLog(player.getName(), itemName);
+        });
+    }
+    public static String generateResultKey(ItemStack item) {
+
+        if (MenuUtils.isEmpty(item)) {
+            return "minecraft:air";
+        }
+
+        CustomStack stack = CustomStack.byItemStack(item);
+        if (stack != null) {
+            return stack.getNamespacedID();
+        }
+
+        if (item.getType() == Material.ENCHANTED_BOOK) {
+
+            EnchantmentStorageMeta meta =
+                    (EnchantmentStorageMeta) item.getItemMeta();
+
+            Map<Enchantment, Integer> enchants =
+                    meta.getStoredEnchants();
+
+            if (enchants.size() != 1) {
+                return "enchant_book:invalid";
+            }
+
+            Map.Entry<Enchantment, Integer> enchant =
+                    enchants.entrySet().iterator().next();
+
+            return "enchant_book:" +
+                    enchant.getKey().getKey().getKey() +
+                    ":" +
+                    enchant.getValue();
+        }
+
+        return "minecraft:" + item.getType().toString().toLowerCase();
     }
 }
