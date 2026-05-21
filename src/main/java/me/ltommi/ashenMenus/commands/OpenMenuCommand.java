@@ -4,19 +4,26 @@ import me.ltommi.ashenMenus.menus.SocialMenu;
 import me.ltommi.ashenMenus.menus.magic.BookUpgradeMenu;
 import me.ltommi.ashenMenus.menus.magic.GemTransmuteMenu;
 import me.ltommi.ashenMenus.utils.DatabaseManager;
+import me.ltommi.ashenMenus.utils.TransmuteRecipe;
+import me.ltommi.ashenMenus.utils.UpgradeRecipe;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import javax.xml.crypto.Data;
+import java.util.Map;
 
 public class OpenMenuCommand implements CommandExecutor {
 
-    private DatabaseManager dbManager;
+    private final DatabaseManager dbManager;
+    private final Map<String, UpgradeRecipe> bookUpgradeRecipes;
+    private final Map<String, TransmuteRecipe> transmuteRecipes;
 
-    public OpenMenuCommand(DatabaseManager dbManager){
+    public OpenMenuCommand(DatabaseManager dbManager, Map<String, UpgradeRecipe> bookUpgradeRecipes, Map<String, TransmuteRecipe> transmuteRecipes){
         this.dbManager = dbManager;
+        this.bookUpgradeRecipes = bookUpgradeRecipes;
+        this.transmuteRecipes = transmuteRecipes;
     }
 
     @Override
@@ -33,11 +40,11 @@ public class OpenMenuCommand implements CommandExecutor {
                 return true;
             }
             if(args[0].equals("transmute")) {
-                new GemTransmuteMenu(player, dbManager).openMenu();
+                new GemTransmuteMenu(player, dbManager, transmuteRecipes).openMenu();
                 return true;
             }
             if(args[0].equals("upgrade")) {
-                new BookUpgradeMenu(player, dbManager).openMenu();
+                new BookUpgradeMenu(player, dbManager, bookUpgradeRecipes).openMenu();
                 return true;
             }
         }

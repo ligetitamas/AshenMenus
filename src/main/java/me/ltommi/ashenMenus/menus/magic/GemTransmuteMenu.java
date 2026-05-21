@@ -1,6 +1,5 @@
 package me.ltommi.ashenMenus.menus.magic;
 
-import dev.lone.itemsadder.api.CustomStack;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
@@ -8,13 +7,11 @@ import me.ltommi.ashenMenus.utils.DatabaseManager;
 import me.ltommi.ashenMenus.utils.TransmuteRecipe;
 import me.ltommi.ashenMenus.menus.MenuUtils;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -27,12 +24,12 @@ public class GemTransmuteMenu {
     private final AtomicBoolean isInProgress = new AtomicBoolean(false);
 
     private final Player player;
-    private DatabaseManager dbManager;
+    private final DatabaseManager dbManager;
     private final Map<String, TransmuteRecipe> recipes;
-    public GemTransmuteMenu(Player player, DatabaseManager dbManager) {
+    public GemTransmuteMenu(Player player, DatabaseManager dbManager, Map<String, TransmuteRecipe> recipes) {
         this.player = player;
         this.dbManager = dbManager;
-        this.recipes = generateRecipes();
+        this.recipes = recipes;
     }
 
     private Gui createMenu() {
@@ -74,10 +71,9 @@ public class GemTransmuteMenu {
     }
 
     private void transmute(Inventory clickedInv){
-
         isInProgress.set(true);
 
-        String key = generateKey(getMenuPattern(clickedInv));
+        String key = MagicUtils.generateKey(getMenuPattern(clickedInv));
         TransmuteRecipe recipe = recipes.get(key);
 
         if(recipe == null){
@@ -118,28 +114,6 @@ public class GemTransmuteMenu {
 
         return RESULT_SLOTItem.getAmount() < RESULT_SLOTItem.getMaxStackSize();
     }
-    
-
-    private String generateKey(Map<Integer, ItemStack> pattern){
-        StringBuilder key = new StringBuilder();
-
-        for(ItemStack item : pattern.values()){
-            CustomStack stack = CustomStack.byItemStack(item);
-
-            if(stack != null){
-                key.append(stack.getNamespacedID());
-            }
-            else if(MenuUtils.isEmpty(item)){
-                key.append("minecraft:").append("air");
-            }
-            else{
-                key.append("minecraft:").append(item.getType().toString().toLowerCase());
-            }
-            key.append(';');
-        }
-
-        return key.toString();
-    }
 
     private Map<Integer, ItemStack> getMenuPattern(Inventory inv){
         Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
@@ -150,88 +124,4 @@ public class GemTransmuteMenu {
 
         return pattern;
     }
-
-    private Map<String, TransmuteRecipe> generateRecipes(){
-        Map<String,TransmuteRecipe> recipes = new HashMap<>();
-
-        ItemStack uncommonStone = MenuUtils.getCustomItem("ashen_magic:uncommon_stone");
-        ItemStack rareStone = MenuUtils.getCustomItem("ashen_magic:rare_stone");
-        ItemStack epicStone = MenuUtils.getCustomItem("ashen_magic:epic_stone");
-        ItemStack legendaryStone = MenuUtils.getCustomItem("ashen_magic:legendary_stone");
-        ItemStack mythicStone = MenuUtils.getCustomItem("ashen_magic:mythic_stone");
-        ItemStack scroll = MenuUtils.getCustomItem("ashen_magic:scroll");
-
-        //rare stone pattern
-        Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
-        pattern.put(1, uncommonStone);
-        pattern.put(2, uncommonStone);
-        pattern.put(3, uncommonStone);
-        pattern.put(10, uncommonStone);
-        pattern.put(11, uncommonStone);
-        pattern.put(12, uncommonStone);
-        pattern.put(19, uncommonStone);
-        pattern.put(20, uncommonStone);
-        pattern.put(21, uncommonStone);
-
-        recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, rareStone));
-
-        //epic stone pattern
-        pattern = new LinkedHashMap<>();
-        pattern.put(1, rareStone);
-        pattern.put(2, rareStone);
-        pattern.put(3, rareStone);
-        pattern.put(10, rareStone);
-        pattern.put(11, rareStone);
-        pattern.put(12, rareStone);
-        pattern.put(19, rareStone);
-        pattern.put(20, rareStone);
-        pattern.put(21, rareStone);
-
-        recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, epicStone));
-
-        //legendary stone pattern
-        pattern = new LinkedHashMap<>();
-        pattern.put(1, epicStone);
-        pattern.put(2, epicStone);
-        pattern.put(3, epicStone);
-        pattern.put(10, epicStone);
-        pattern.put(11, epicStone);
-        pattern.put(12, epicStone);
-        pattern.put(19, epicStone);
-        pattern.put(20, epicStone);
-        pattern.put(21, epicStone);
-
-        recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, legendaryStone));
-
-        //mythic stone pattern
-        pattern = new LinkedHashMap<>();
-        pattern.put(1, legendaryStone);
-        pattern.put(2, legendaryStone);
-        pattern.put(3, legendaryStone);
-        pattern.put(10, legendaryStone);
-        pattern.put(11, legendaryStone);
-        pattern.put(12, legendaryStone);
-        pattern.put(19, legendaryStone);
-        pattern.put(20, legendaryStone);
-        pattern.put(21, legendaryStone);
-
-        recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, mythicStone));
-
-        //scroll pattern
-        pattern = new LinkedHashMap<>();
-        pattern.put(1, new ItemStack(Material.PAPER));
-        pattern.put(2, new ItemStack(Material.DIAMOND));
-        pattern.put(3, new ItemStack(Material.PAPER));
-        pattern.put(10, new ItemStack(Material.PAPER));
-        pattern.put(11, new ItemStack(Material.BLAZE_ROD));
-        pattern.put(12, new ItemStack(Material.PAPER));
-        pattern.put(19, new ItemStack(Material.PAPER));
-        pattern.put(20, new ItemStack(Material.DIAMOND));
-        pattern.put(21, new ItemStack(Material.PAPER));
-
-        recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, scroll));
-
-        return recipes;
-    }
-
 }
