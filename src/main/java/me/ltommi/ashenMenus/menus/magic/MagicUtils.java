@@ -161,8 +161,8 @@ public class MagicUtils {
         createTierThreeRecipe(recipes, legendaryStone, Enchantment.FEATHER_FALLING, 7);
 
         createTierOneRecipe(recipes, mythicStone, Enchantment.EFFICIENCY, 6);
-        createTierOneRecipe(recipes, mythicStone, Enchantment.EFFICIENCY, 7);
-        createTierOneRecipe(recipes, mythicStone, Enchantment.EFFICIENCY, 8);
+        createTierTwoRecipe(recipes, mythicStone, Enchantment.EFFICIENCY, 7);
+        createTierThreeRecipe(recipes, mythicStone, Enchantment.EFFICIENCY, 8);
 
         createTierTwoRecipe(recipes, legendaryStone, Enchantment.FORTUNE, 4);
         createTierThreeRecipe(recipes, legendaryStone, Enchantment.FORTUNE, 5);
