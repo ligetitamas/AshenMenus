@@ -22,33 +22,25 @@ public class UpgradeRecipe {
         this.result = result;
     }
 
-    public void consumeIngredients(Inventory inv){
-        for (Map.Entry<Integer, ItemStack> entry : inputs.entrySet()) {
-
-            int slot = entry.getKey();
-            ItemStack slotItem = inv.getItem(slot);
-            if(!MenuUtils.isEmpty(slotItem)) slotItem.setAmount(slotItem.getAmount()-1);
-
-        }
-    }
-
     public void consumeIngredientsGradually(Plugin plugin, Player player, Inventory inv, int delayTicks, Runnable onFinish) {
 
-        List<Map.Entry<Integer, ItemStack>> patternItems = new ArrayList<>(inputs.entrySet());
+        List<Integer> slotOrder = List.of(2, 13, 31, 38, 27, 9, 20);
 
         new BukkitRunnable() {
 
-            Iterator<Map.Entry<Integer, ItemStack>> iterator =
-                    inputs.entrySet().iterator();
+            private final Iterator<Integer> iterator = slotOrder.iterator();
 
             @Override
             public void run() {
 
                 while (iterator.hasNext()) {
 
-                    Map.Entry<Integer, ItemStack> entry = iterator.next();
+                    int slot = iterator.next();
 
-                    int slot = entry.getKey();
+                    if (!inputs.containsKey(slot)) {
+                        continue;
+                    }
+
                     ItemStack item = inv.getItem(slot);
 
                     if (MenuUtils.isEmpty(item)) {
@@ -57,10 +49,12 @@ public class UpgradeRecipe {
 
                     item.setAmount(item.getAmount() - 1);
 
-                    player.playSound(player.getLocation(),
+                    player.playSound(
+                            player.getLocation(),
                             Sound.ENTITY_EXPERIENCE_ORB_PICKUP,
                             0.6f,
-                            1.4f);
+                            1.4f
+                    );
 
                     return;
                 }
@@ -68,6 +62,7 @@ public class UpgradeRecipe {
                 cancel();
                 onFinish.run();
             }
+
         }.runTaskTimer(plugin, 0L, delayTicks);
     }
 
