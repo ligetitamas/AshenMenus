@@ -100,8 +100,7 @@ public class GemTransmuteMenu {
             }
 
         }
-
-        isInProgress.set(true);
+        isInProgress.set(false);
     }
 
     private boolean canInsertResult(Inventory clickedInv, ItemStack resultItem){

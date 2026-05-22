@@ -83,7 +83,6 @@ public class BookUpgradeMenu {
 
         if(recipe == null || !isEnoughScrolls(clickedInv) || !MenuUtils.isEmpty(clickedInv.getItem(RESULT_SLOT))){
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS,1,1);
-            isInProgress.set(true);
         }
         else{
             ItemStack resultItem = recipe.getResult();
@@ -92,9 +91,9 @@ public class BookUpgradeMenu {
                 clickedInv.setItem(RESULT_SLOT,resultItem);
                 player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP,1,1);
                 MenuUtils.logAction(dbManager, player, MenuUtils.generateResultKey(resultItem));
-                isInProgress.set(false);
             });
         }
+        isInProgress.set(false);
     }
 
     private boolean isEnoughScrolls(Inventory clickedInv){
