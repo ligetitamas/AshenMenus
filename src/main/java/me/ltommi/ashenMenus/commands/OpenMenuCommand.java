@@ -1,6 +1,7 @@
 package me.ltommi.ashenMenus.commands;
 
 import me.ltommi.ashenMenus.menus.SocialMenu;
+import me.ltommi.ashenMenus.menus.dungeon.BookShopMenu;
 import me.ltommi.ashenMenus.menus.magic.BookUpgradeMenu;
 import me.ltommi.ashenMenus.menus.magic.GemTransmuteMenu;
 import me.ltommi.ashenMenus.utils.DatabaseManager;
@@ -47,8 +48,11 @@ public class OpenMenuCommand implements CommandExecutor {
                 new BookUpgradeMenu(player, dbManager, bookUpgradeRecipes).openMenu();
                 return true;
             }
+            if(args[0].equals("bookshop")) {
+                new BookShopMenu(player, dbManager).openMenu();
+                return true;
+            }
         }
-
 
         return true;
     }
