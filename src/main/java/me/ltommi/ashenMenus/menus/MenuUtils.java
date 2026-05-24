@@ -48,16 +48,20 @@ public class MenuUtils {
 
             ItemStack item = inv.getItem(slot);
 
-            if (!MenuUtils.isEmpty(item)){
+            transferItem(item, player);
+
+            inv.setItem(slot, null);
+        }
+    }
+    public static void transferItem(ItemStack item, Player player){
+
+            if (!isEmpty(item)){
                 HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(item.clone());
 
                 for (ItemStack drop : leftover.values()) {
                     player.getWorld().dropItemNaturally(player.getLocation(), drop);
                 }
-
-                inv.setItem(slot, null);
             }
-        }
     }
     public static boolean contains(int[] array, int value) {
         for (int i : array) {
@@ -113,6 +117,26 @@ public class MenuUtils {
             }
         });
     }
+
+    public static void lockMenu(Gui gui){
+        gui.setDefaultClickAction(event ->{
+            if (event.getClickedInventory().equals(event.getView().getTopInventory())) {
+                event.setCancelled(true);
+            }
+        });
+
+        gui.setDragAction(event -> {
+            int topSize = event.getView().getTopInventory().getSize();
+
+            for (int slot : event.getRawSlots()) {
+                if (slot < topSize) {
+                    event.setCancelled(true);
+                    return;
+                }
+            }
+        });
+    }
+
     public static ItemStack getCustomItem(String itemId) {
         CustomStack stack = CustomStack.getInstance(itemId);
 
@@ -168,5 +192,44 @@ public class MenuUtils {
         }
 
         return "minecraft:" + item.getType().toString().toLowerCase();
+    }
+
+    public static boolean hasEnoughItem(ItemStack matchItem,int matchAmount, Player player){
+
+        Inventory playerInv = player.getInventory();
+
+        for(ItemStack item : playerInv.getContents()){
+            int amount = 0;
+            if(item != null && item.isSimilar(matchItem)){
+                amount+= item.getAmount();
+
+                if(amount>= matchAmount){
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    public static void removeItems(ItemStack item,int amount, Player player) {
+
+        Inventory playerInv = player.getInventory();
+
+        for(ItemStack invItem : playerInv.getContents()) {
+
+            if (invItem != null && invItem.isSimilar(item)){
+                int itemAmount = invItem.getAmount();
+
+                if(itemAmount >= amount){
+                    invItem.setAmount(itemAmount-amount);
+                    return;
+                }
+                else{
+                    invItem.setAmount(0);
+                    amount -= itemAmount;
+
+                    if(amount <= 0) return;
+                }
+            }
+        }
     }
 }
