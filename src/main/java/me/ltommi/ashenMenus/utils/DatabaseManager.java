@@ -52,7 +52,7 @@ public class DatabaseManager {
 
     private void createTables() {
 
-        String sql = """
+        String sqlCraft = """
             
             CREATE TABLE IF NOT EXISTS ashenMenus_craft_log (
                 id INT AUTO_INCREMENT PRIMARY KEY,
@@ -64,7 +64,27 @@ public class DatabaseManager {
 
         try (Connection connection = getConnection();
              PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
+                     connection.prepareStatement(sqlCraft)) {
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+
+        String sqlShop = """
+            
+            CREATE TABLE IF NOT EXISTS ashenMenus_shop_log (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                player_name VARCHAR(16) NOT NULL,
+                purchased_item VARCHAR(100) NOT NULL,
+                created_at TIMESTAMP NOT NULL
+              );
+            """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sqlShop)) {
 
             statement.executeUpdate();
 
@@ -86,6 +106,27 @@ public class DatabaseManager {
 
         String sql = """
             INSERT INTO ashenMenus_craft_log (player_name, result_item, created_at)
+            VALUES (?, ?, ?)
+            """;
+
+        try (Connection connection = getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, playerName);
+            statement.setString(2, itemName);
+            statement.setTimestamp(3, new Timestamp(System.currentTimeMillis()));
+
+            statement.executeUpdate();
+
+        } catch (SQLException e) {
+            Bukkit.getLogger().info(e.toString());
+        }
+    }
+
+    public void insertShopLog(String playerName, String itemName) {
+
+        String sql = """
+            INSERT INTO ashenMenus_craft_log (player_name, purchased_item, created_at)
             VALUES (?, ?, ?)
             """;
 
