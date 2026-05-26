@@ -6,31 +6,30 @@ import dev.triumphteam.gui.guis.GuiItem;
 import me.ltommi.ashenMenus.menus.MenuUtils;
 import me.ltommi.ashenMenus.utils.DatabaseManager;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import su.nightexpress.excellentenchants.api.enchantment.CustomEnchantment;
-import su.nightexpress.excellentenchants.enchantment.EnchantRegistry;
 
-import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.ArrayList;
 
 
 public class BookShopMenu {
 
+    private static final int PRICE = 64;
     private final ItemStack currency_item;
 
     private final Player player;
     private final DatabaseManager dbManager;
-    private final CustomEnchantment weeklyEnchant;
+    private final ArrayList<CustomEnchantment> weeklyEnchants;
 
-    public BookShopMenu(Player player, DatabaseManager dbManager, CustomEnchantment weeklyEnchant){
+    public BookShopMenu(Player player, DatabaseManager dbManager, ArrayList<CustomEnchantment> weeklyEnchants){
         this.player = player;
         this.dbManager = dbManager;
-        this.weeklyEnchant = weeklyEnchant;
+        this.weeklyEnchants = weeklyEnchants;
         this.currency_item = MenuUtils.getCustomItem("ashen_magic:uncommon_stone");
     }
 
@@ -43,12 +42,21 @@ public class BookShopMenu {
 
         MenuUtils.lockMenu(gui);
 
-        ItemStack book = getCustomEnchantBook(weeklyEnchant,2);
-        GuiItem dirtButton = ItemBuilder.from(book).asGuiItem(event -> {
-            if(MenuUtils.isPureLeftClick(event)) sellItem(20, book, (Player)event.getWhoClicked());
-        });
+        int startSlot = 10;
 
-        gui.setItem(1,dirtButton);
+        for(int i = 0; i< weeklyEnchants.size(); i++){
+            CustomEnchantment enchant = weeklyEnchants.get(i);
+            ItemStack book = generateShopItem(enchant);
+
+            GuiItem bookButton = ItemBuilder.from(book).asGuiItem(event -> {
+
+                if(MenuUtils.isPureLeftClick(event)){
+                    sellItem(PRICE/enchant.getDefinition().getWeight(), getCustomEnchantBook(enchant,1), (Player)event.getWhoClicked());
+                }
+            });
+
+            gui.setItem(startSlot+i,bookButton);
+        }
 
         return gui;
     }
@@ -56,6 +64,18 @@ public class BookShopMenu {
     public void openMenu(){
         Gui gui = createMenu();
         gui.open(player);
+    }
+
+    private ItemStack generateShopItem(CustomEnchantment enchantment){
+        ItemStack book = getCustomEnchantBook(enchantment,1);
+        ItemMeta bookMeta = book.getItemMeta();
+
+        ArrayList<String> lore = new ArrayList<>();
+        lore.add(String.valueOf(64/enchantment.getDefinition().getWeight()));
+        bookMeta.setLore(lore);
+        book.setItemMeta(bookMeta);
+
+        return book;
     }
 
     private void sellItem(int price, ItemStack item, Player player){

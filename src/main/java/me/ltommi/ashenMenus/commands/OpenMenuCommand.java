@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import su.nightexpress.excellentenchants.api.enchantment.CustomEnchantment;
 
 import javax.xml.crypto.Data;
+import java.util.ArrayList;
 import java.util.Map;
 
 public class OpenMenuCommand implements CommandExecutor {
@@ -21,13 +22,13 @@ public class OpenMenuCommand implements CommandExecutor {
     private final DatabaseManager dbManager;
     private final Map<String, UpgradeRecipe> bookUpgradeRecipes;
     private final Map<String, TransmuteRecipe> transmuteRecipes;
-    private final CustomEnchantment weeklyEnchant;
+    private final ArrayList<CustomEnchantment> weeklyEnchants;
 
-    public OpenMenuCommand(DatabaseManager dbManager, Map<String, UpgradeRecipe> bookUpgradeRecipes, Map<String, TransmuteRecipe> transmuteRecipes, CustomEnchantment weeklyEnchant){
+    public OpenMenuCommand(DatabaseManager dbManager, Map<String, UpgradeRecipe> bookUpgradeRecipes, Map<String, TransmuteRecipe> transmuteRecipes, ArrayList<CustomEnchantment> weeklyEnchants){
         this.dbManager = dbManager;
         this.bookUpgradeRecipes = bookUpgradeRecipes;
         this.transmuteRecipes = transmuteRecipes;
-        this.weeklyEnchant = weeklyEnchant;
+        this.weeklyEnchants = weeklyEnchants;
     }
 
     @Override
@@ -52,7 +53,7 @@ public class OpenMenuCommand implements CommandExecutor {
                 return true;
             }
             if(args[0].equals("bookshop")) {
-                new BookShopMenu(player, dbManager, weeklyEnchant).openMenu();
+                new BookShopMenu(player, dbManager, weeklyEnchants).openMenu();
                 return true;
             }
         }
