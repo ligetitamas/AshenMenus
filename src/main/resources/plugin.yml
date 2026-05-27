@@ -6,3 +6,5 @@ commands:
   openmenu:
     description: Opens menu for the command sender
     usage: /<command>
+depend:
+  - ItemsAdder
