@@ -5,7 +5,10 @@ import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import me.ltommi.ashenMenus.menus.MenuUtils;
 import me.ltommi.ashenMenus.utils.DatabaseManager;
+import me.ltommi.ashenMenus.utils.WeeklyShopManager;
+import me.ltommi.ashenMenus.utils.WeeklyShopManager.EnchantEntry;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -13,6 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import su.nightexpress.excellentenchants.api.enchantment.CustomEnchantment;
+import su.nightexpress.excellentenchants.enchantment.EnchantRegistry;
 
 import java.util.ArrayList;
 
@@ -24,9 +28,9 @@ public class BookShopMenu {
 
     private final Player player;
     private final DatabaseManager dbManager;
-    private final ArrayList<CustomEnchantment> weeklyEnchants;
+    private final ArrayList<WeeklyShopManager.EnchantEntry> weeklyEnchants;
 
-    public BookShopMenu(Player player, DatabaseManager dbManager, ArrayList<CustomEnchantment> weeklyEnchants){
+    public BookShopMenu(Player player, DatabaseManager dbManager, ArrayList<WeeklyShopManager.EnchantEntry> weeklyEnchants){
         this.player = player;
         this.dbManager = dbManager;
         this.weeklyEnchants = weeklyEnchants;
@@ -45,13 +49,14 @@ public class BookShopMenu {
         int startSlot = 10;
 
         for(int i = 0; i< weeklyEnchants.size(); i++){
-            CustomEnchantment enchant = weeklyEnchants.get(i);
-            ItemStack book = generateShopItem(enchant);
+            EnchantEntry enchantEntry = weeklyEnchants.get(i);
+            CustomEnchantment enchant = EnchantRegistry.getById(enchantEntry.name());
+            ItemStack book = generateShopItem(enchantEntry);
 
             GuiItem bookButton = ItemBuilder.from(book).asGuiItem(event -> {
 
                 if(MenuUtils.isPureLeftClick(event)){
-                    sellItem(PRICE/enchant.getDefinition().getWeight(), getCustomEnchantBook(enchant,1), (Player)event.getWhoClicked());
+                    sellItem(generatePrice(enchant.getDefinition().getWeight(), enchantEntry.level()), getCustomEnchantBook(enchant,enchantEntry.level()), (Player)event.getWhoClicked());
                 }
             });
 
@@ -66,16 +71,26 @@ public class BookShopMenu {
         gui.open(player);
     }
 
-    private ItemStack generateShopItem(CustomEnchantment enchantment){
-        ItemStack book = getCustomEnchantBook(enchantment,1);
+    private ItemStack generateShopItem(EnchantEntry enchantEntry){
+        CustomEnchantment enchant = EnchantRegistry.getById(enchantEntry.name());
+
+        ItemStack book = getCustomEnchantBook(enchant, enchantEntry.level());
         ItemMeta bookMeta = book.getItemMeta();
 
         ArrayList<String> lore = new ArrayList<>();
-        lore.add(String.valueOf(64/enchantment.getDefinition().getWeight()));
+        lore.add(String.valueOf(generatePrice(enchant.getDefinition().getWeight(),enchantEntry.level())));
         bookMeta.setLore(lore);
         book.setItemMeta(bookMeta);
 
         return book;
+    }
+    private int generatePrice(int weight, int enchantLevel) {
+
+        double raw = (double) PRICE / weight;
+
+        int rounded = (int) (Math.round(raw / 8.0) * 8);
+
+        return rounded * enchantLevel;
     }
 
     private void sellItem(int price, ItemStack item, Player player){

@@ -1,6 +1,8 @@
 package me.ltommi.ashenMenus.utils;
 
+import dev.triumphteam.gui.guis.Gui;
 import me.ltommi.ashenMenus.menus.MenuUtils;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -8,10 +10,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class UpgradeRecipe {
     private final Map<Integer, ItemStack> inputs;
@@ -22,13 +22,15 @@ public class UpgradeRecipe {
         this.result = result;
     }
 
-    public void consumeIngredientsGradually(Plugin plugin, Player player, Inventory inv, int delayTicks, Runnable onFinish) {
+    public void consumeIngredientsGradually(Plugin plugin, Gui gui, Player player, int delayTicks, Runnable onFinish) {
 
         List<Integer> slotOrder = List.of(2, 13, 31, 38, 27, 9, 20);
 
         new BukkitRunnable() {
 
+            private int index = 0;
             private final Iterator<Integer> iterator = slotOrder.iterator();
+            private Gui guiasd = gui;
 
             @Override
             public void run() {
@@ -36,12 +38,13 @@ public class UpgradeRecipe {
                 while (iterator.hasNext()) {
 
                     int slot = iterator.next();
+                    index++;
 
                     if (!inputs.containsKey(slot)) {
                         continue;
                     }
 
-                    ItemStack item = inv.getItem(slot);
+                    ItemStack item = gui.getInventory().getItem(slot);
 
                     if (MenuUtils.isEmpty(item)) {
                         continue;
@@ -49,21 +52,38 @@ public class UpgradeRecipe {
 
                     item.setAmount(item.getAmount() - 1);
 
-                    player.playSound(
-                            player.getLocation(),
-                            Sound.ENTITY_EXPERIENCE_ORB_PICKUP,
-                            0.6f,
-                            1.4f
-                    );
+                    double r = ThreadLocalRandom.current().nextDouble(0.8,1.2);
 
+                    player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.6f, (float)r);
+                    saveGui(player, guiasd.getInventory());
+                    gui.updateTitle(Component.text(":offset_-8::magic_book_upgrade_gui"+index+":"));
+                    restoreGui(player, guiasd.getInventory());
                     return;
                 }
 
                 cancel();
+                saveGui(player, guiasd.getInventory());
+                gui.updateTitle(Component.text(":offset_-8::magic_book_upgrade_gui:"));
+                restoreGui(player, guiasd.getInventory());
                 onFinish.run();
             }
 
         }.runTaskTimer(plugin, 0L, delayTicks);
+    }
+
+    private final Map<UUID, ItemStack[]> guiCache = new HashMap<>();
+
+    public void saveGui(Player player, Inventory inv) {
+        guiCache.put(player.getUniqueId(), inv.getContents());
+    }
+
+    public void restoreGui(Player player, Inventory inv) {
+
+        ItemStack[] contents = guiCache.get(player.getUniqueId());
+
+        if (contents == null) return;
+
+        inv.setContents(contents);
     }
 
     public ItemStack getResult() {

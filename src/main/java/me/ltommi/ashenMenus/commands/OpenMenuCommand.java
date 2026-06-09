@@ -7,6 +7,7 @@ import me.ltommi.ashenMenus.menus.magic.GemTransmuteMenu;
 import me.ltommi.ashenMenus.utils.DatabaseManager;
 import me.ltommi.ashenMenus.utils.TransmuteRecipe;
 import me.ltommi.ashenMenus.utils.UpgradeRecipe;
+import me.ltommi.ashenMenus.utils.WeeklyShopManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -22,9 +23,9 @@ public class OpenMenuCommand implements CommandExecutor {
     private final DatabaseManager dbManager;
     private final Map<String, UpgradeRecipe> bookUpgradeRecipes;
     private final Map<String, TransmuteRecipe> transmuteRecipes;
-    private final ArrayList<CustomEnchantment> weeklyEnchants;
+    private final ArrayList<WeeklyShopManager.EnchantEntry> weeklyEnchants;
 
-    public OpenMenuCommand(DatabaseManager dbManager, Map<String, UpgradeRecipe> bookUpgradeRecipes, Map<String, TransmuteRecipe> transmuteRecipes, ArrayList<CustomEnchantment> weeklyEnchants){
+    public OpenMenuCommand(DatabaseManager dbManager, Map<String, UpgradeRecipe> bookUpgradeRecipes, Map<String, TransmuteRecipe> transmuteRecipes, ArrayList<WeeklyShopManager.EnchantEntry> weeklyEnchants){
         this.dbManager = dbManager;
         this.bookUpgradeRecipes = bookUpgradeRecipes;
         this.transmuteRecipes = transmuteRecipes;

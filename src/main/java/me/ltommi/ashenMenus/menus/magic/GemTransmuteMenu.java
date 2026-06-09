@@ -17,9 +17,11 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class GemTransmuteMenu {
-    private static final int[] ALL_SLOTS = {1,2,3,10,11,12,19,20,21,25};
-    private static final int[] INPUT_SLOTS = {1,2,3,10,11,12,19,20,21};
+
+    private static final int[] INPUT_SLOTS = {10,11,12,19,20,21,28,29,30};
     private static final int RESULT_SLOT = 25;
+    private static final int BUTTON_SLOT = 24;
+    private static final int[] ALL_SLOTS = {10,11,12,19,20,21,25,28,29,30};
 
     private final AtomicBoolean isInProgress = new AtomicBoolean(false);
 
@@ -41,8 +43,7 @@ public class GemTransmuteMenu {
         MenuUtils.lockSlots(gui, ALL_SLOTS, isInProgress);
 
         //transmute button
-        ItemStack transmuteItem = MenuUtils.createMenuItem("&#7289daDiscord",10024);
-        GuiItem transmuteButton = ItemBuilder.from(transmuteItem).asGuiItem(event -> {
+        gui.addSlotAction(BUTTON_SLOT, event -> {
             if (isInProgress.get()){
                 event.setCancelled(true);
                 return;
@@ -55,8 +56,6 @@ public class GemTransmuteMenu {
                 transmute(event.getClickedInventory());
             }
         });
-
-        gui.setItem(7,transmuteButton);
 
         gui.setCloseGuiAction(event -> {
             MenuUtils.returnItems((Player)event.getPlayer(),event.getInventory(),ALL_SLOTS);

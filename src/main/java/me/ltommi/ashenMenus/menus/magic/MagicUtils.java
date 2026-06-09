@@ -15,6 +15,12 @@ import java.util.Map;
 
 public class MagicUtils {
 
+    private static final int[] TRANSMUTE_RECIPE_SLOTS = {
+            10, 11, 12,
+            19, 20, 21,
+            28, 29, 30
+    };
+
     private static void createTierOneRecipe(Map<String, UpgradeRecipe> recipes, ItemStack gem, Enchantment enchantment, int level){
         Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
 
@@ -191,71 +197,72 @@ public class MagicUtils {
 
         //rare stone pattern
         Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
-        pattern.put(1, uncommonStone);
-        pattern.put(2, uncommonStone);
-        pattern.put(3, uncommonStone);
-        pattern.put(10, uncommonStone);
-        pattern.put(11, uncommonStone);
-        pattern.put(12, uncommonStone);
-        pattern.put(19, uncommonStone);
-        pattern.put(20, uncommonStone);
-        pattern.put(21, uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[0], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[1], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[2], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[3], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[4], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[5], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[6], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[7], uncommonStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[8], uncommonStone);
+       
 
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, rareStone));
 
         //epic stone pattern
         pattern = new LinkedHashMap<>();
-        pattern.put(1, rareStone);
-        pattern.put(2, rareStone);
-        pattern.put(3, rareStone);
-        pattern.put(10, rareStone);
-        pattern.put(11, rareStone);
-        pattern.put(12, rareStone);
-        pattern.put(19, rareStone);
-        pattern.put(20, rareStone);
-        pattern.put(21, rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[0], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[1], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[2], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[3], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[4], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[5], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[6], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[7], rareStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[8], rareStone);
 
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, epicStone));
 
         //legendary stone pattern
         pattern = new LinkedHashMap<>();
-        pattern.put(1, epicStone);
-        pattern.put(2, epicStone);
-        pattern.put(3, epicStone);
-        pattern.put(10, epicStone);
-        pattern.put(11, epicStone);
-        pattern.put(12, epicStone);
-        pattern.put(19, epicStone);
-        pattern.put(20, epicStone);
-        pattern.put(21, epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[0], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[1], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[2], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[3], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[4], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[5], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[6], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[7], epicStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[8], epicStone);
 
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, legendaryStone));
 
         //mythic stone pattern
         pattern = new LinkedHashMap<>();
-        pattern.put(1, legendaryStone);
-        pattern.put(2, legendaryStone);
-        pattern.put(3, legendaryStone);
-        pattern.put(10, legendaryStone);
-        pattern.put(11, legendaryStone);
-        pattern.put(12, legendaryStone);
-        pattern.put(19, legendaryStone);
-        pattern.put(20, legendaryStone);
-        pattern.put(21, legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[0], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[1], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[2], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[3], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[4], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[5], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[6], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[7], legendaryStone);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[8], legendaryStone);
 
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, mythicStone));
 
         //scroll pattern
         pattern = new LinkedHashMap<>();
-        pattern.put(1, new ItemStack(Material.PAPER));
-        pattern.put(2, new ItemStack(Material.DIAMOND));
-        pattern.put(3, new ItemStack(Material.PAPER));
-        pattern.put(10, new ItemStack(Material.PAPER));
-        pattern.put(11, new ItemStack(Material.BLAZE_ROD));
-        pattern.put(12, new ItemStack(Material.PAPER));
-        pattern.put(19, new ItemStack(Material.PAPER));
-        pattern.put(20, new ItemStack(Material.DIAMOND));
-        pattern.put(21, new ItemStack(Material.PAPER));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[0], new ItemStack(Material.PAPER));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[1], new ItemStack(Material.DIAMOND));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[2], new ItemStack(Material.PAPER));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[3], new ItemStack(Material.PAPER));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[4], new ItemStack(Material.BLAZE_ROD));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[5], new ItemStack(Material.PAPER));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[6], new ItemStack(Material.PAPER));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[7], new ItemStack(Material.DIAMOND));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[8], new ItemStack(Material.PAPER));
 
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, scroll));
 
