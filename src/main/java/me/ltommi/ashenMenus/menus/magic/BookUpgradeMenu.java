@@ -5,16 +5,19 @@ import me.ltommi.ashenMenus.menus.MenuUtils;
 import me.ltommi.ashenMenus.utils.DatabaseManager;
 import me.ltommi.ashenMenus.utils.UpgradeRecipe;
 import net.kyori.adventure.text.Component;
+import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -27,6 +30,7 @@ public class BookUpgradeMenu {
     private static final int RESULT_SLOT = 26;
     private static final int BUTTON_SLOT = 25;
     private static final int ANIM_DELAY = 10;
+    private static final int REQUIRED_XP = 30;
 
     private final AtomicBoolean isInProgress = new AtomicBoolean(false);
 
@@ -86,7 +90,7 @@ public class BookUpgradeMenu {
         }
         else{
             ItemStack resultItem = recipe.getResult();
-            player.setLevel(player.getLevel()-30);
+            removeLevels(player, REQUIRED_XP);
             consumeScrolls(clickedInv);
 
             Plugin plugin = Bukkit.getPluginManager().getPlugin("AshenMenus");
@@ -95,7 +99,7 @@ public class BookUpgradeMenu {
                 renderXpBar(gui, player);
 
                 gui.getInventory().setItem(RESULT_SLOT,resultItem);
-                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP,1,1);
+                player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE,1,1);
 
                 //LOG TO DATABASE
                 MenuUtils.logAction(dbManager, player, MenuUtils.generateResultKey(resultItem));
@@ -105,9 +109,15 @@ public class BookUpgradeMenu {
     }
 
     public void renderXpBar(Gui gui, Player player){
+
         ItemStack left = MenuUtils.getCustomItem("ashen_gui:xpbar_left");
+        setXpBarText(left, isEnoughXp(player));
+
         ItemStack middle = MenuUtils.getCustomItem("ashen_gui:xpbar_middle");
+        setXpBarText(middle, isEnoughXp(player));
+
         ItemStack right = MenuUtils.getCustomItem("ashen_gui:xpbar_right");
+        setXpBarText(right, isEnoughXp(player));
 
         ArrayList<ItemStack> xpbar = new ArrayList<>();
         xpbar.add(left);
@@ -132,6 +142,17 @@ public class BookUpgradeMenu {
         }
     }
 
+    private void setXpBarText(ItemStack item, boolean isEnoughXp){
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(ChatColor.of("#9dcf4c")+String.valueOf(player.getLevel())+" szint");
+        if(!isEnoughXp){
+            List lore = new ArrayList();
+            lore.add(ChatColor.RED+"Nincs elég xp-d!");
+            meta.setLore(lore);;
+        }
+        item.setItemMeta(meta);
+    }
+
     private int getLevelBucket(Player player) {
 
         int level = player.getLevel();
@@ -144,10 +165,19 @@ public class BookUpgradeMenu {
     }
 
     private boolean isEnoughXp(Player player){
-        if(player.getLevel()>=30){
+        if(player.getLevel()>=REQUIRED_XP){
             return true;
         }
         return false;
+    }
+
+    private void removeLevels(Player player, int levels) {
+
+        int currentLevel = player.getLevel();
+        int targetLevel = Math.max(0, currentLevel - levels);
+
+        player.setLevel(targetLevel);
+        player.setExp(0);
     }
 
     private boolean isEnoughScrolls(Inventory clickedInv){

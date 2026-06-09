@@ -54,10 +54,18 @@ public class UpgradeRecipe {
 
                     double r = ThreadLocalRandom.current().nextDouble(0.8,1.2);
 
-                    player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.6f, (float)r);
-                    saveGui(player, guiasd.getInventory());
-                    gui.updateTitle(Component.text(":offset_-8::magic_book_upgrade_gui"+index+":"));
-                    restoreGui(player, guiasd.getInventory());
+                    if(index == 7){
+                        player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.4f, (float)r);
+                        saveGui(player, guiasd.getInventory());
+                        gui.updateTitle(Component.text(":offset_-8::magic_book_upgrade_gui6:"));
+                        restoreGui(player, guiasd.getInventory());
+                    }
+                    else{
+                        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4f, (float)r);
+                        saveGui(player, guiasd.getInventory());
+                        gui.updateTitle(Component.text(":offset_-8::magic_book_upgrade_gui"+index+":"));
+                        restoreGui(player, guiasd.getInventory());
+                    }
                     return;
                 }
 
