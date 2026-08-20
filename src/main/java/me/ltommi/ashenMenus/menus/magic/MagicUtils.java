@@ -1,6 +1,8 @@
 package me.ltommi.ashenMenus.menus.magic;
 
 import dev.lone.itemsadder.api.CustomStack;
+import me.ltommi.ashenCore.AshenCore;
+import me.ltommi.ashenCore.modules.ExcellentCratesHelper;
 import me.ltommi.ashenMenus.menus.MenuUtils;
 import me.ltommi.ashenMenus.utils.TransmuteRecipe;
 import me.ltommi.ashenMenus.utils.UpgradeRecipe;
@@ -194,6 +196,8 @@ public class MagicUtils {
         ItemStack legendaryStone = MenuUtils.getCustomItem("ashen_magic:legendary_stone");
         ItemStack mythicStone = MenuUtils.getCustomItem("ashen_magic:mythic_stone");
         ItemStack scroll = MenuUtils.getCustomItem("ashen_magic:scroll");
+        ItemStack keyFragment = MenuUtils.getCustomItem("ashen_dungeon:key_fragment");
+        ItemStack dungeonKey = ExcellentCratesHelper.getKey("dungeon_key");
 
         //rare stone pattern
         Map<Integer, ItemStack> pattern = new LinkedHashMap<>();
@@ -265,6 +269,20 @@ public class MagicUtils {
         pattern.put(TRANSMUTE_RECIPE_SLOTS[8], new ItemStack(Material.PAPER));
 
         recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, scroll));
+
+        //dungeon crate key pattern
+        pattern = new LinkedHashMap<>();
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[0], keyFragment);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[1], keyFragment);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[2], new ItemStack(Material.AIR));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[3], keyFragment);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[4], keyFragment);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[5], new ItemStack(Material.AIR));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[6], keyFragment);
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[7], new ItemStack(Material.AIR));
+        pattern.put(TRANSMUTE_RECIPE_SLOTS[8], new ItemStack(Material.AIR));
+
+        recipes.put(generateKey(pattern),new TransmuteRecipe(pattern, dungeonKey));
 
         return recipes;
     }

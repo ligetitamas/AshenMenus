@@ -1,10 +1,12 @@
 package me.ltommi.ashenMenus.menus.dungeon;
 
+import dev.lone.itemsadder.api.FontImages.FontImageWrapper;
 import dev.triumphteam.gui.builder.item.ItemBuilder;
 import dev.triumphteam.gui.guis.Gui;
 import dev.triumphteam.gui.guis.GuiItem;
 import me.ltommi.ashenMenus.menus.MenuUtils;
 import me.ltommi.ashenMenus.utils.DatabaseManager;
+import me.ltommi.ashenMenus.utils.TextFormatter;
 import me.ltommi.ashenMenus.utils.WeeklyShopManager;
 import me.ltommi.ashenMenus.utils.WeeklyShopManager.EnchantEntry;
 import net.kyori.adventure.text.Component;
@@ -34,14 +36,14 @@ public class BookShopMenu {
         this.player = player;
         this.dbManager = dbManager;
         this.weeklyEnchants = weeklyEnchants;
-        this.currency_item = MenuUtils.getCustomItem("ashen_magic:uncommon_stone");
+        this.currency_item = MenuUtils.getCustomItem("ashen_dungeon:soul_fragment");
     }
 
     private Gui createMenu(){
 
         Gui gui = Gui.gui()
-                .title(Component.text(":offset_-8::dungeon_book_shop_gui:"))
-                .rows(4)
+                .title(Component.text(":offset_-8::bookshop_gui:"))
+                .rows(3)
                 .create();
 
         MenuUtils.lockMenu(gui);
@@ -78,7 +80,7 @@ public class BookShopMenu {
         ItemMeta bookMeta = book.getItemMeta();
 
         ArrayList<String> lore = new ArrayList<>();
-        lore.add(String.valueOf(generatePrice(enchant.getDefinition().getWeight(),enchantEntry.level())));
+        lore.add(TextFormatter.Format("&fÁr: "+"&#05aca6"+String.valueOf(generatePrice(enchant.getDefinition().getWeight(),enchantEntry.level()))+"&f"+new FontImageWrapper("ashen_gui:soul_fragment").getString()));
         bookMeta.setLore(lore);
         book.setItemMeta(bookMeta);
 
