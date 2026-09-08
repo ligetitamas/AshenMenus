@@ -30,7 +30,7 @@ public class BookUpgradeMenu {
     private static final int RESULT_SLOT = 26;
     private static final int BUTTON_SLOT = 25;
     private static final int ANIM_DELAY = 10;
-    private static final int REQUIRED_XP = 30;
+    private static final int REQUIRED_XP = 40;
 
     private final AtomicBoolean isInProgress = new AtomicBoolean(false);
 
@@ -171,13 +171,11 @@ public class BookUpgradeMenu {
         return false;
     }
 
-    private void removeLevels(Player player, int levels) {
+    private boolean removeLevels(Player player, int levels) {
+        if (player.getLevel() < levels) return false;
 
-        int currentLevel = player.getLevel();
-        int targetLevel = Math.max(0, currentLevel - levels);
-
-        player.setLevel(targetLevel);
-        player.setExp(0);
+        player.giveExpLevels(-levels);
+        return true;
     }
 
     private boolean isEnoughScrolls(Inventory clickedInv){
