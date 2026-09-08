@@ -110,7 +110,7 @@ public class BookShopMenu {
 
         ItemStack book = new ItemStack(Material.ENCHANTED_BOOK);
         EnchantmentStorageMeta bookMeta = (EnchantmentStorageMeta)book.getItemMeta();
-        bookMeta.addEnchant(enchantment, level, true);
+        bookMeta.addStoredEnchant(enchantment, level, true);
 
         book.setItemMeta(bookMeta);
 
