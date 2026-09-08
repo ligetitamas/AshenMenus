@@ -1,6 +1,7 @@
 package me.ltommi.ashenMenus.commands;
 
-import me.ltommi.ashenMenus.menus.SocialMenu;
+import me.ltommi.ashenMenus.menus.skills.LearnSkillMenu;
+import me.ltommi.ashenMenus.menus.social.SocialMenu;
 import me.ltommi.ashenMenus.menus.dungeon.BookShopMenu;
 import me.ltommi.ashenMenus.menus.magic.BookUpgradeMenu;
 import me.ltommi.ashenMenus.menus.magic.GemTransmuteMenu;
@@ -12,9 +13,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import su.nightexpress.excellentenchants.api.enchantment.CustomEnchantment;
 
-import javax.xml.crypto.Data;
 import java.util.ArrayList;
 import java.util.Map;
 
@@ -55,6 +54,10 @@ public class OpenMenuCommand implements CommandExecutor {
             }
             if(args[0].equals("bookshop")) {
                 new BookShopMenu(player, dbManager, weeklyEnchants).openMenu();
+                return true;
+            }
+            if(args[0].equals("levelup")) {
+                new LearnSkillMenu(player).openMenu();
                 return true;
             }
         }
