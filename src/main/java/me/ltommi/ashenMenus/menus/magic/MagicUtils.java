@@ -184,6 +184,9 @@ public class MagicUtils {
         createTierOneRecipe(recipes, rareStone, Enchantment.DEPTH_STRIDER, 4);
         createTierTwoRecipe(recipes, rareStone, Enchantment.DEPTH_STRIDER, 5);
 
+        createTierTwoRecipe(recipes, legendaryStone, Enchantment.UNBREAKING, 4);
+        createTierThreeRecipe(recipes, legendaryStone, Enchantment.UNBREAKING, 5);
+
         return recipes;
     }
 
