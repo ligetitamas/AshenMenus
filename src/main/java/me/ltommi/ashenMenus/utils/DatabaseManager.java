@@ -126,7 +126,7 @@ public class DatabaseManager {
     public void insertShopLog(String playerName, String itemName) {
 
         String sql = """
-            INSERT INTO ashenMenus_craft_log (player_name, purchased_item, created_at)
+            INSERT INTO ashenMenus_shop_log (player_name, purchased_item, created_at)
             VALUES (?, ?, ?)
             """;
 
